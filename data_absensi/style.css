@@ -1,0 +1,130 @@
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background-color: #f8f9fa;
+    margin: 0;
+    color: #333;
+}
+
+.mobile-container {
+    max-width: 480px;
+    margin: 0 auto;
+    background: white;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* --- Header --- */
+.header-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px;
+    background: white;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    border-bottom: 1px solid #eee;
+}
+
+.header-nav h2 {
+    margin: 0;
+    font-size: 18px;
+    color: #004e89;
+}
+
+.back-btn {
+    background: none;
+    border: none;
+    font-size: 20px;
+    color: #666;
+    cursor: pointer;
+}
+
+/* --- Kartu Statistik (Biru) --- */
+.stats-container {
+    margin: 20px;
+    padding: 25px;
+    background: linear-gradient(135deg, #004e89 0%, #007bff 100%);
+    border-radius: 20px;
+    color: white;
+    box-shadow: 0 10px 20px rgba(0, 78, 137, 0.2);
+}
+
+.main-score {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.main-score h1 { margin: 5px 0; font-size: 48px; font-weight: 800; }
+.label { font-size: 12px; opacity: 0.8; text-transform: uppercase; letter-spacing: 1px; }
+.sub-label { font-size: 14px; font-weight: 600; opacity: 0.9; }
+
+.mini-stats { display: flex; gap: 15px; }
+
+.stat-box {
+    flex: 1;
+    background: rgba(255, 255, 255, 0.15);
+    padding: 10px;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    backdrop-filter: blur(5px);
+}
+
+.stat-box span { font-size: 20px; font-weight: bold; margin: 2px 0; }
+.stat-box small { font-size: 11px; opacity: 0.9; }
+.stat-box.green i { color: #81e6d9; }
+.stat-box.red i { color: #feb2b2; }
+
+/* --- List Riwayat --- */
+.history-wrapper {
+    padding: 20px;
+    background: #f8f9fa;
+    flex-grow: 1;
+    border-top-left-radius: 30px;
+    border-top-right-radius: 30px;
+    margin-top: -20px; /* Efek numpuk */
+    position: relative;
+}
+
+.section-title {
+    font-size: 16px;
+    margin-bottom: 15px;
+    color: #555;
+    padding-left: 5px;
+}
+
+.list-container { display: flex; flex-direction: column; gap: 12px; }
+
+.history-card {
+    background: white;
+    padding: 15px;
+    border-radius: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+    border-left: 5px solid #ccc;
+}
+
+/* Warna Status */
+.history-card.late { border-left-color: #e53e3e; }   /* Merah */
+.history-card.ontime { border-left-color: #38a169; } /* Hijau */
+
+.card-left h4 { margin: 0 0 5px 0; color: #333; font-size: 15px; }
+.card-left p { margin: 0; font-size: 12px; color: #888; }
+.card-left i { width: 15px; text-align: center; margin-right: 5px; }
+
+.badge {
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+.badge.late { background: #fff5f5; color: #c53030; }
+.badge.ontime { background: #f0fff4; color: #2f855a; }
+
+.loading-text { text-align: center; color: #999; padding: 20px; }

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Form Izin & Lembur</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="mobile-container">
+        <div class="header-hero"> 
+            <div class="top-nav">
+                <button onclick="window.location.href='../dashboard.html'" class="back-btn">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <span style="font-weight: 600;">Form Pengajuan</span>
+            </div>
+            <div class="hero-text">
+                <h1>IZIN & LEMBUR</h1>
+                <p>Sakit / Izin / Overtime (Maks 4x/Bln)</p>
+            </div>
+        </div>
+
+        <div class="form-card">
+            
+            <div class="user-badge">
+                <i class="fas fa-user-clock"></i>
+                <div>
+                    <b>Pengaju:</b> <span id="display-nama">Memuat...</span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Jenis Pengajuan</label>
+                <select id="tipe" class="input-box" onchange="cekTipe()">
+                    <option value="Sakit">Sakit (Lampirkan Surat Dokter)</option>
+                    <option value="Izin">Izin Pribadi / Keluarga</option>
+                    <option value="Lembur">Lembur (Overtime)</option>
+                </select>
+            </div>
+
+            <div class="row">
+                <div class="col form-group">
+                    <label class="form-label">Tanggal</label>
+                    <input type="date" id="tgl_mulai" class="input-box">
+                </div>
+            </div>
+
+            <div class="row" id="area-jam-lembur" style="display: none;">
+                <div class="col form-group">
+                    <label class="form-label">Jam Mulai</label>
+                    <input type="time" id="jam_mulai" class="input-box" value="17:00">
+                </div>
+                <div class="col form-group">
+                    <label class="form-label">Jam Selesai</label>
+                    <input type="time" id="jam_selesai" class="input-box" value="21:00">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Keterangan / Alasan</label>
+                <textarea id="keterangan" class="input-box" placeholder="Jelaskan keperluan..."></textarea>
+            </div>
+
+            <button onclick="kirimPengajuan()" id="btn-submit" class="btn-submit">
+                Kirim Pengajuan
+            </button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

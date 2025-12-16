@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Owner</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="style.css" rel="stylesheet">
+</head>
+
+<body>
+
+    <nav class="sidebar">
+        <div class="brand"><i class="fas fa-tree"></i> OneTree</div>
+        <div class="menu">
+            <a href="#" class="active" onclick="switchTab('overview')"><i class="fas fa-home"></i> Overview</a>
+            <a href="#" onclick="switchTab('approval')"><i class="fas fa-check-double"></i> Approval Izin</a>
+            <a href="#" onclick="switchTab('gaji')"><i class="fas fa-file-invoice-dollar"></i> Final Gaji</a>
+        </div>
+        <div class="logout" style="margin-top: auto;">
+            <button onclick="logout()" class="btn-logout-owner"><i class="fas fa-sign-out-alt"></i> Keluar</button>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <header>
+            <h2>Selamat Datang, <span id="owner-name">Owner</span></h2>
+            <div class="date-now" id="date-now">...</div>
+        </header>
+
+        <div id="tab-overview" class="tab-content active">
+            <div class="stats-grid">
+                <div class="card-stat"><h3>Pending Izin</h3><h1 id="count-izin">0</h1></div>
+                <div class="card-stat"><h3>Pending Lembur</h3><h1 id="count-lembur">0</h1></div>
+                <div class="card-stat"><h3>Total Karyawan</h3><h1 id="count-karyawan">0</h1></div>
+            </div>
+
+            <div style="margin-top: 40px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; border-bottom: 2px solid #ddd; padding-bottom: 10px; margin-bottom: 20px;">
+                    <h3 style="margin:0; color: #333;">Monitoring Aktivitas & Keuangan</h3>
+                    
+                    <button onclick="syncSaldo()" style="background:#004e89; color:white; border:none; padding:8px 15px; border-radius:5px; cursor:pointer; font-size:12px;">
+                        <i class="fas fa-sync"></i> Reset & Hitung Ulang Saldo
+                    </button>
+                </div>
+                
+                <div class="table-container" style="margin-bottom: 30px;">
+                    <h4>Log Pengajuan Terakhir (Read Only)</h4>
+                    <div style="overflow-x: auto;">
+                        <table class="data-table dense-table">
+                            <thead>
+                                <tr>
+                                    <th>Tgl Request</th>
+                                    <th>Nama Karyawan</th>
+                                    <th>Tipe</th>
+                                    <th>Detail Waktu</th>
+                                    <th>Keterangan</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="overview-log-row">
+                                <tr><td colspan="6" class="text-center">Memuat data...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="table-container full-width">
+                    <h4>Proyeksi Gaji Bulan Ini (12 Kolom Detail)</h4>
+                    <div style="overflow-x: auto;">
+                        <table class="data-table dense-table">
+                            <thead>
+                                <tr>
+                                    <th>No</th>
+                                    <th>Nama</th>
+                                    <th>Jabatan</th>
+                                    <th>Gaji Pokok</th>
+                                    <th class="text-center">Hadir</th>
+                                    <th class="text-center">Izin</th>
+                                    <th class="text-center">Sakit</th>
+                                    <th class="text-center">Lembur(Jam)</th>
+                                    <th>Upah Lembur</th>
+                                    <th>Potongan</th>
+                                    <th>Total THP</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="overview-gaji-row">
+                                <tr><td colspan="12" class="text-center">Menghitung data gaji...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-approval" class="tab-content" style="display:none;">
+            <h3>Persetujuan Pending</h3>
+            <div class="table-container">
+                <h4>Cuti & Izin</h4>
+                <table class="data-table">
+                    <thead><tr><th>Nama</th><th>Tipe</th><th>Tanggal</th><th>Alasan</th><th>Aksi</th></tr></thead>
+                    <tbody id="list-cuti"><tr><td colspan="5" class="text-center">Memuat data...</td></tr></tbody>
+                </table>
+            </div>
+            <div class="table-container" style="margin-top: 30px;">
+                <h4>Pengajuan Lembur</h4>
+                <table class="data-table">
+                    <thead><tr><th>Nama</th><th>Jam</th><th>Keterangan</th><th>Aksi</th></tr></thead>
+                    <tbody id="list-lembur"><tr><td colspan="4" class="text-center">Memuat data...</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="tab-gaji" class="tab-content" style="display:none;">
+            <h3>Review Final Gaji</h3>
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Nama Karyawan</th>
+                            <th>Jabatan</th>
+                            <th>Kehadiran</th>
+                            <th>Potongan</th>
+                            <th>Total Gaji</th>
+                            <th>Status</th>
+                            <th>Aksi</th> </tr>
+                    </thead>
+                    <tbody id="list-gaji"> <tr><td colspan="7" class="text-center">Memuat data gaji...</td></tr>
+                    </tbody>
+                </table>
+                <div style="margin-top:20px; text-align:right;">
+                    <button class="btn-primary" onclick="downloadLaporanGaji()" style="background:#27ae60; margin-right:10px;">
+                        <i class="fas fa-file-excel"></i> Download Laporan Gaji
+                    </button>
+                    <button class="btn-primary" onclick="approveAllGaji()">Approve Semua Transfer</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="chatbot-container" class="chatbot-closed">
+        <div class="chat-header" onclick="toggleChat()">
+            <span><i class="fas fa-robot"></i> Asisten Owner</span>
+            <i class="fas fa-chevron-up" id="chat-toggle-icon"></i>
+        </div>
+        <div class="chat-body" id="chat-body">
+            <div class="bot-message">
+                Halo Owner! Saya bisa buatkan grafik kinerja.<br>
+                Contoh: <i>"Siapa yang paling sering terlambat?"</i>
+            </div>
+            <div id="chart-wrapper" style="display:none; margin: 10px 0;">
+                <canvas id="resultChart"></canvas>
+            </div>
+        </div>
+        <div class="chat-input-area">
+            <input type="text" id="chat-input" placeholder="Ketik perintah..." onkeypress="handleEnter(event)">
+            <button onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>  
+    <script src="js/overview.js"></script> 
+    <script src="js/approval.js"></script> 
+    <script src="js/payroll.js"></script>  
+    <script src="js/main.js"></script>   
+    <script type="module" src="chatbot.js?v=diagnosa_v1"></script>
+</body>
+</html>

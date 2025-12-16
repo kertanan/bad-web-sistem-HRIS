@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Riwayat Absensi</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="mobile-container">
+        
+        <div class="header-nav">
+            <button onclick="window.location.href='../dashboard.html'" class="back-btn">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <h2>Riwayat Absensi</h2>
+            <div style="width: 20px;"></div> 
+        </div>
+
+        <div class="stats-container">
+            <div class="main-score">
+                <span class="label">Skor Kedisiplinan</span>
+                <h1 id="score-val">...</h1>
+                <span class="sub-label">Bulan Ini</span>
+            </div>
+            <div class="mini-stats">
+                <div class="stat-box green">
+                    <i class="fas fa-check-circle"></i>
+                    <span id="count-ontime">...</span>
+                    <small>Tepat</small>
+                </div>
+                <div class="stat-box red">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span id="count-late">...</span>
+                    <small>Telat</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="history-wrapper">
+            <h3 class="section-title">Aktivitas Terakhir</h3>
+            <div id="history-list" class="list-container">
+                <div class="loading-text">
+                    <i class="fas fa-spinner fa-spin"></i> Memuat data...
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="script.js"></script> 
+</body>
+</html>

@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - OneTree</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <link href="../owner/style.css" rel="stylesheet"> 
+    
+    <style>
+        /* Modal Style yang Lebih Bagus */
+        .modal-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.5); z-index: 1000;
+            justify-content: center; align-items: center;
+            backdrop-filter: blur(2px);
+        }
+        
+        .modal-card {
+            background: white; width: 450px; padding: 30px;
+            border-radius: 15px; box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            font-family: 'Segoe UI', sans-serif;
+            animation: slideDown 0.3s ease;
+        }
+
+        .modal-header h2 { margin: 0 0 20px 0; color: #333; font-size: 22px; text-align: center; font-weight: 700; }
+
+        .form-group { margin-bottom: 15px; }
+        .form-row { display: flex; gap: 15px; margin-bottom: 15px; }
+        
+        .styled-input {
+            width: 100%; padding: 12px 15px;
+            border: 1px solid #ddd; border-radius: 8px;
+            font-size: 14px; box-sizing: border-box;
+            outline: none; transition: 0.2s; background: #f9fafb;
+        }
+        .styled-input:focus { border-color: #004e89; background: white; box-shadow: 0 0 0 3px rgba(0, 78, 137, 0.1); }
+
+        .modal-actions { display: flex; gap: 10px; margin-top: 25px; }
+        
+        .btn-save { background-color: #004e89; color: white; border: none; padding: 12px; border-radius: 8px; cursor: pointer; flex: 1; font-weight: bold;}
+        .btn-save:hover { background-color: #003e6d; }
+        
+        .btn-cancel { background-color: #64748b; color: white; border: none; padding: 12px; border-radius: 8px; cursor: pointer; flex: 1; font-weight: bold;}
+        .btn-cancel:hover { background-color: #475569; }
+
+        /* Tombol Aksi di Tabel */
+        .btn-icon { border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; margin-right: 5px; color: white; transition: 0.2s; }
+        .btn-edit { background: #f59e0b; } .btn-edit:hover { background: #d97706; }
+        .btn-key { background: #3b82f6; } .btn-key:hover { background: #2563eb; }
+        .btn-del { background: #ef4444; } .btn-del:hover { background: #dc2626; }
+
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <nav class="sidebar" style="background: #1e293b;"> 
+        <div class="brand"><i class="fas fa-user-shield"></i> Admin Panel</div>
+        <div class="menu">
+            <a href="#" class="active" onclick="switchTab('karyawan')"><i class="fas fa-users"></i> Data Karyawan</a>
+            <a href="#" onclick="switchTab('absensi')"><i class="fas fa-calendar-check"></i> Input Absen Manual</a>
+        </div>
+        <div class="logout" style="margin-top: auto;">
+            <button onclick="logout()"><i class="fas fa-sign-out-alt"></i> Keluar</button>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <header>
+            <h2>Halo, <span id="admin-name">Super Admin</span></h2>
+        </header>
+
+        <div id="tab-karyawan" class="tab-content">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                <h3>Daftar Staff & Karyawan</h3>
+                <div>
+                    <button class="btn-primary" onclick="downloadLaporanKaryawan()" style="background:#27ae60; margin-right:10px;">
+                        <i class="fas fa-file-excel"></i> Export Excel
+                    </button>
+                    <button class="btn-primary" onclick="bukaModalTambah()">
+                        <i class="fas fa-plus"></i> Daftarkan Staff
+                    </button>
+                </div>
+            </div>
+            
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Nama Lengkap</th>
+                            <th>Jabatan</th>
+                            <th>Status Nikah</th> 
+                            <th>Role Akun</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="row-karyawan">
+                        <tr><td colspan="5" class="text-center">Memuat data...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div> 
+
+        <div id="tab-absensi" class="tab-content" style="display:none;">
+            <h3>Input Absensi Darurat (Manual)</h3>
+            <div class="card-stat" style="max-width: 500px; padding: 20px;">
+                <p style="color:#d97706; font-size:13px; margin-bottom:15px;">
+                    <i class="fas fa-info-circle"></i> Gunakan fitur ini jika karyawan lupa absen / HP rusak.
+                </p>
+                
+                <div style="display:flex; flex-direction:column; gap:15px;">
+                    <div>
+                        <label style="font-weight:bold; font-size:12px;">Nama Karyawan</label>
+                        <select id="manual-nama" style="width:100%; padding:10px; border:1px solid #ddd; border-radius:6px; margin-top:5px;"></select>
+                    </div>
+
+                    <div>
+                        <label style="font-weight:bold; font-size:12px;">Tanggal</label>
+                        <input type="date" id="manual-tanggal" style="width:100%; padding:10px; border:1px solid #ddd; border-radius:6px; margin-top:5px; box-sizing:border-box;">
+                    </div>
+
+                    <div>
+                        <label style="font-weight:bold; font-size:12px;">Status Kehadiran</label>
+                        <select id="manual-status" style="width:100%; padding:10px; border:1px solid #ddd; border-radius:6px; margin-top:5px;">
+                            <option value="Tepat Waktu">Hadir (Tepat Waktu)</option>
+                            <option value="Terlambat">Hadir (Terlambat)</option>
+                            <option value="Sakit">Sakit</option>
+                            <option value="Izin">Izin</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label style="font-weight:bold; font-size:12px;">Jam Masuk</label>
+                        <input type="time" id="manual-jam" value="08:00" style="width:100%; padding:10px; border:1px solid #ddd; border-radius:6px; margin-top:5px; box-sizing:border-box;">
+                    </div>
+
+                    <button class="btn-primary" onclick="submitAbsenManual()" style="margin-top:10px; justify-content:center;">
+                        <i class="fas fa-save"></i> Simpan Data Absen
+                    </button>
+                </div>
+            </div>
+        </div> 
+    </main>
+
+    <div id="modal-tambah-staff" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header"><h2>Tambah Staff Baru</h2></div>
+            
+            <div class="form-group">
+                <input type="text" id="input-nama" class="styled-input" placeholder="Nama Lengkap">
+            </div>
+            <div class="form-group">
+                <input type="email" id="input-email" class="styled-input" placeholder="Email Login">
+            </div>
+            <div class="form-group">
+                <input type="password" id="input-password" class="styled-input" placeholder="Password (Min. 6 Karakter)">
+            </div>
+            <div class="form-row">
+                <select id="input-nikah" class="styled-input">
+                    <option value="">Status Pernikahan</option>
+                    <option value="Lajang">Lajang</option>
+                    <option value="Menikah">Menikah</option>
+                </select>
+                <select id="input-jabatan" class="styled-input">
+                    <option value="">- Pilih Jabatan -</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <select id="input-role" class="styled-input">
+                    <option value="karyawan">Role: Karyawan Biasa</option>
+                    <option value="admin">Role: Admin</option>
+                    <option value="owner">Role: Owner</option>
+                </select>
+            </div>
+            <div class="modal-actions">
+                <button onclick="simpanStaffBaru()" class="btn-save">Simpan</button>
+                <button onclick="tutupModal()" class="btn-cancel">Batal</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 1. SETUP (GUNAKAN NAMA '_supabase' AGAR TIDAK BENTROK)
+        const SUPABASE_URL = 'https://nbxhhqtjmenfckktbqmw.supabase.co';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5ieGhocXRqbWVuZmNra3RicW13Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjMzNzY4MTUsImV4cCI6MjA3ODk1MjgxNX0.JWaDKzRpVOLj_BbwuqBVvZR4RDnMpRA4nRbiXwBDcmw';
+        
+        // PENTING: Gunakan variabel _supabase, bukan supabase (menghindari error initialization)
+        const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        // 2. CEK LOGIN & LOAD
+        document.addEventListener("DOMContentLoaded", () => {
+            const adminRaw = localStorage.getItem('onetree_admin');
+            const ownerRaw = localStorage.getItem('onetree_owner');
+
+            if(!adminRaw && !ownerRaw) { window.location.href = '../index.html'; return; }
+            const userData = adminRaw ? JSON.parse(adminRaw) : JSON.parse(ownerRaw);
+            
+            document.getElementById('admin-name').innerText = userData.nama_lengkap;
+            
+            // Set tanggal hari ini di manual absen
+            document.getElementById('manual-tanggal').value = new Date().toISOString().split('T')[0];
+
+            loadDataKaryawan();
+            loadPilihanJabatan(); 
+        });
+
+        // 3. LOAD DATA KARYAWAN
+        async function loadDataKaryawan() {
+            const tableBody = document.getElementById('row-karyawan');
+            const selectManual = document.getElementById('manual-nama');
+            
+            try {
+                const { data, error } = await _supabase
+                    .from('karyawan')
+                    .select('*, jabatan(nama_jabatan)')
+                    .order('nama_lengkap', { ascending: true });
+
+                if (error) throw error;
+                if (!data || data.length === 0) {
+                    tableBody.innerHTML = '<tr><td colspan="5" class="text-center">Belum ada data.</td></tr>';
+                    return;
+                }
+
+                tableBody.innerHTML = '';
+                selectManual.innerHTML = '';
+
+                data.forEach(k => {
+                    const jabatanDisplay = k.jabatan ? k.jabatan.nama_jabatan : '-';
+                    const roleBadge = k.role === 'admin' ? '🔴 Admin' : (k.role === 'owner' ? '👑 Owner' : '🔵 Staff');
+
+                    tableBody.innerHTML += `
+                        <tr>
+                            <td><b>${k.nama_lengkap}</b><br><small style="color:#888">${k.email || ''}</small></td>
+                            <td>${jabatanDisplay}</td>
+                            <td>${k.status_pernikahan || '-'}</td>
+                            <td><span style="font-size:12px;">${roleBadge}</span></td>
+                            <td>
+                                <button class="btn-icon btn-edit" onclick="editData('${k.id_karyawan}', '${k.nama_lengkap}', '${k.id_jabatan}', '${k.status_pernikahan}')" title="Edit Data"><i class="fas fa-pencil-alt"></i></button>
+                                <button class="btn-icon btn-key" onclick="resetPassword('${k.email}')" title="Reset Password"><i class="fas fa-key"></i></button>
+                                <button class="btn-icon btn-del" onclick="hapusKaryawan('${k.id_karyawan}')" title="Hapus"><i class="fas fa-trash"></i></button>
+                            </td>
+                        </tr>
+                    `;
+                    selectManual.innerHTML += `<option value="${k.id_karyawan}">${k.nama_lengkap}</option>`;
+                });
+
+            } catch (err) {
+                console.error(err);
+                tableBody.innerHTML = `<tr><td colspan="5" class="text-center text-red">Error: ${err.message}</td></tr>`;
+            }
+        }
+
+        // 4. LOAD JABATAN (DROPDOWN)
+        async function loadPilihanJabatan() {
+            const selectJabatan = document.getElementById('input-jabatan');
+            const { data } = await _supabase.from('jabatan').select('*');
+            if(data) {
+                selectJabatan.innerHTML = '<option value="">- Pilih Jabatan -</option>';
+                data.forEach(j => {
+                    selectJabatan.innerHTML += `<option value="${j.id_jabatan}">${j.nama_jabatan}</option>`;
+                });
+            }
+        }
+
+        // 5. TAMBAH STAFF
+        async function simpanStaffBaru() {
+            const nama = document.getElementById('input-nama').value;
+            const email = document.getElementById('input-email').value;
+            const password = document.getElementById('input-password').value;
+            const statusNikah = document.getElementById('input-nikah').value;
+            const idJabatan = document.getElementById('input-jabatan').value;
+            const role = document.getElementById('input-role').value;
+
+            if (!nama || !email || !password || !idJabatan) {
+                Swal.fire('Eror', 'Semua data wajib diisi!', 'warning');
+                return;
+            }
+
+            Swal.fire({title: 'Menyimpan...', didOpen: () => Swal.showLoading()});
+
+            try {
+                // Auth
+                const { data: authData, error: authError } = await _supabase.auth.signUp({
+                    email: email, password: password
+                });
+                if (authError) throw authError;
+
+                // DB
+                if (authData.user) {
+                    const { error: dbError } = await _supabase.from('karyawan').insert({
+                        auth_user_id: authData.user.id,
+                        nama_lengkap: nama,
+                        status_pernikahan: statusNikah,
+                        id_jabatan: parseInt(idJabatan),
+                        role: role
+                    });
+                    if (dbError) throw dbError;
+                }
+
+                Swal.fire('Berhasil', 'Staff berhasil didaftarkan', 'success');
+                tutupModal();
+                loadDataKaryawan();
+                
+                // Reset form
+                document.getElementById('input-nama').value = '';
+                document.getElementById('input-email').value = '';
+                document.getElementById('input-password').value = '';
+
+            } catch (err) {
+                Swal.fire('Gagal', err.message, 'error');
+            }
+        }
+
+        // 6. EXPORT EXCEL (FIXED INITIALIZATION ERROR)
+        async function downloadLaporanKaryawan() {
+            Swal.fire({title: 'Mengunduh Data...', didOpen: () => Swal.showLoading()});
+
+            try {
+                const { data: karyawan, error } = await _supabase
+                    .from('karyawan')
+                    .select('nama_lengkap, email, role, status_pernikahan, jabatan(nama_jabatan)');
+
+                if (error) throw error;
+                if (!karyawan || karyawan.length === 0) throw new Error("Tidak ada data untuk diexport.");
+
+                const dataExcel = karyawan.map(k => ({
+                    "Nama Lengkap": k.nama_lengkap,
+                    "Email": k.email,
+                    "Jabatan": k.jabatan?.nama_jabatan || '-',
+                    "Status Nikah": k.status_pernikahan || '-',
+                    "Role": k.role
+                }));
+
+                const worksheet = XLSX.utils.json_to_sheet(dataExcel);
+                const workbook = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(workbook, worksheet, "Data Karyawan");
+
+                XLSX.writeFile(workbook, "Data_Karyawan_OneTree.xlsx");
+                Swal.close();
+
+            } catch (err) {
+                console.error(err);
+                Swal.fire('Gagal Export', err.message, 'error');
+            }
+        }
+
+        // 7. EDIT DATA (NAMA & JABATAN)
+        async function editData(id, namaLama, jabatanLama, statusLama) {
+            const { data: listJabatan } = await _supabase.from('jabatan').select('*');
+            let optionsJabatan = '';
+            listJabatan.forEach(j => {
+                optionsJabatan += `<option value="${j.id_jabatan}" ${j.id_jabatan == jabatanLama ? 'selected' : ''}>${j.nama_jabatan}</option>`;
+            });
+
+            const { value: formValues } = await Swal.fire({
+                title: 'Edit Data Karyawan',
+                html:
+                    `<label style="display:block; text-align:left; font-size:12px; font-weight:bold;">Nama Lengkap</label>` +
+                    `<input id="swal-nama" class="swal2-input" value="${namaLama}" style="margin-top:5px;">` +
+                    `<label style="display:block; text-align:left; font-size:12px; font-weight:bold; margin-top:10px;">Status Pernikahan</label>` +
+                    `<select id="swal-status" class="swal2-input" style="margin-top:5px;">
+                        <option value="Lajang" ${statusLama=='Lajang'?'selected':''}>Lajang</option>
+                        <option value="Menikah" ${statusLama=='Menikah'?'selected':''}>Menikah</option>
+                    </select>` +
+                    `<label style="display:block; text-align:left; font-size:12px; font-weight:bold; margin-top:10px;">Jabatan</label>` +
+                    `<select id="swal-jabatan" class="swal2-input" style="margin-top:5px;">${optionsJabatan}</select>`,
+                focusConfirm: false, showCancelButton: true, confirmButtonText: 'Simpan',
+                preConfirm: () => {
+                    return {
+                        nama: document.getElementById('swal-nama').value,
+                        status: document.getElementById('swal-status').value,
+                        jabatan: document.getElementById('swal-jabatan').value
+                    }
+                }
+            });
+
+            if (formValues) {
+                const { error } = await _supabase.from('karyawan').update({
+                    nama_lengkap: formValues.nama,
+                    status_pernikahan: formValues.status,
+                    id_jabatan: parseInt(formValues.jabatan)
+                }).eq('id_karyawan', id);
+
+                if (!error) { Swal.fire('Sukses', 'Data diperbarui', 'success'); loadDataKaryawan(); }
+                else { Swal.fire('Gagal', error.message, 'error'); }
+            }
+        }
+
+        // 8. RESET PASSWORD
+        async function resetPassword(email) {
+            if(!email) return Swal.fire('Error', 'Email tidak ditemukan', 'error');
+            const { isConfirmed } = await Swal.fire({
+                title: 'Reset Password?', text: `Kirim link reset ke ${email}?`, icon: 'question',
+                showCancelButton: true, confirmButtonText: 'Ya, Kirim Link', confirmButtonColor: '#3b82f6'
+            });
+
+            if(isConfirmed) {
+                Swal.fire({title: 'Memproses...', didOpen: () => Swal.showLoading()});
+                const { error } = await _supabase.auth.resetPasswordForEmail(email, {
+                    redirectTo: window.location.origin + '/update-password.html'
+                });
+                if(!error) Swal.fire('Berhasil', 'Link reset terkirim.', 'success');
+                else Swal.fire('Gagal', error.message, 'error');
+            }
+        }
+
+        // 9. HAPUS KARYAWAN
+        async function hapusKaryawan(id) {
+            if(!confirm("Hapus data karyawan ini dari database?")) return;
+            try {
+                const { error } = await _supabase.from('karyawan').delete().eq('id_karyawan', id);
+                if(error) throw error;
+                loadDataKaryawan();
+            } catch (err) { alert("Gagal: " + err.message); }
+        }
+
+        // 10. SUBMIT ABSEN MANUAL
+        async function submitAbsenManual() {
+            const id = document.getElementById('manual-nama').value;
+            const tgl = document.getElementById('manual-tanggal').value;
+            const jam = document.getElementById('manual-jam').value;
+            const status = document.getElementById('manual-status').value;
+
+            if(!id || !tgl) return Swal.fire('Error', 'Pilih karyawan & tanggal.', 'error');
+            const fullTime = `${tgl}T${jam}:00`;
+
+            const { error } = await _supabase.from('absensi').insert({
+                id_karyawan: id, tanggal_absensi: tgl, jam_masuk: fullTime, status_kehadiran: status
+            });
+
+            if(error) Swal.fire('Gagal', error.message, 'error');
+            else Swal.fire('Sukses', 'Absen manual tersimpan.', 'success');
+        }
+
+        // 11. HELPER UI
+        function switchTab(tabName) {
+            document.getElementById('tab-karyawan').style.display = 'none';
+            document.getElementById('tab-absensi').style.display = 'none';
+            document.getElementById('tab-' + tabName).style.display = 'block';
+            document.querySelectorAll('.sidebar a').forEach(a => a.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+        }
+        function bukaModalTambah() { document.getElementById('modal-tambah-staff').style.display = 'flex'; }
+        function tutupModal() { document.getElementById('modal-tambah-staff').style.display = 'none'; }
+        function logout() {
+            if(confirm('Keluar Admin Panel?')) {
+                localStorage.removeItem('onetree_admin');
+                window.location.href = '../index.html';
+            }
+        }
+    </script>
+</body>
+</html>

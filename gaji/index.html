@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Slip Gaji OneTree</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/numeral.js/2.0.6/numeral.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="mobile-container">
+        <div class="header-money">
+            <div class="top-nav">
+                <button onclick="window.location.href='../dashboard.html'" class="back-btn">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <span style="font-weight: 600;">Rincian Gaji</span>
+            </div>
+            <div class="hero-money">
+                <p>Estimasi Gaji Bersih</p>
+                <h1 id="total-gaji">Rp ...</h1>
+                <span id="periode-gaji" class="badge-bulan">...</span>
+            </div>
+        </div>
+
+        <div class="slip-card">
+            
+            <div class="info-row">
+                <span>Nama</span>
+                <b id="nama-karyawan">Loading...</b>
+            </div>
+            <div class="info-row">
+                <span>Jabatan</span>
+                <b id="nama-jabatan">...</b>
+            </div>
+            <hr class="dashed">
+
+            <h4 class="section-title text-green">PENDAPATAN</h4>
+            
+            <div class="rincian-row">
+                <span>Gaji Pokok</span>
+                <span id="gaji-pokok">Rp 0</span>
+            </div>
+            
+            <div id="list-tunjangan"></div>
+            
+           <h4 class="section-title text-red" style="margin-top: 20px;">POTONGAN</h4>
+            
+            <div id="list-potongan">
+                <p style="text-align:center; color:#ccc;">Memuat data...</p>
+            </div>
+
+            <hr class="solid">
+            
+            <div class="total-row">
+                <span>TOTAL DITERIMA (THP)</span>
+                <span class="big-total" id="total-bawah">Rp ...</span>
+            </div>
+            
+            <div class="rincian-row">
+                <span>
+                    Terlambat (>3x)
+                    <br><small class="text-muted" id="info-telat">0 kali</small>
+                </span>
+                <span class="text-red" id="potongan-telat">- Rp 0</span>
+            </div>
+
+            <div class="rincian-row">
+    <span>
+        Performa (&lt;90%)
+        <br><small class="text-muted" id="info-performa">Skor: 100%</small>
+    </span>
+    <span class="text-red" id="potongan-performa">- Rp 0</span>
+</div>
+
+            <hr class="solid">
+            
+            <div class="total-row">
+                <span>TOTAL DITERIMA</span>
+                <span class="big-total" id="total-bawah">Rp ...</span>
+            </div>
+
+            <div class="note-box">
+                <i class="fas fa-info-circle"></i>
+                <p>Rincian ini disesuaikan dengan Jabatan dan Absensi Anda (Real-time).</p>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

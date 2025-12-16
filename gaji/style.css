@@ -1,0 +1,206 @@
+/* FILE: gaji/style.css */
+
+/* 1. Reset Dasar */
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background-color: #f0f2f5;
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+}
+
+.mobile-container {
+    width: 100%;
+    max-width: 480px;
+    background: white;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+}
+
+/* 2. Header Nuansa Uang (Hijau Gradient) */
+.header-money {
+    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+    padding: 30px 25px 80px 25px; /* Padding bawah besar agar kartu bisa 'numpuk' */
+    color: white;
+    border-bottom-left-radius: 30px;
+    border-bottom-right-radius: 30px;
+    box-shadow: 0 10px 20px rgba(17, 153, 142, 0.3);
+}
+
+.top-nav {
+    display: flex;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.back-btn {
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    color: white;
+    font-size: 18px;
+    cursor: pointer;
+    padding: 8px 12px;
+    border-radius: 10px;
+    margin-right: 15px;
+    transition: 0.2s;
+}
+
+.back-btn:active {
+    background: rgba(255, 255, 255, 0.4);
+}
+
+/* 3. Hero Section (Total Gaji Besar) */
+.hero-money {
+    text-align: center;
+}
+
+.hero-money p {
+    margin: 0;
+    opacity: 0.9;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.hero-money h1 {
+    margin: 10px 0 15px 0;
+    font-size: 42px; /* Angka besar */
+    font-weight: 800;
+    letter-spacing: -1px;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.badge-bulan {
+    background: rgba(255, 255, 255, 0.2);
+    padding: 6px 18px;
+    border-radius: 50px;
+    font-size: 13px;
+    font-weight: 600;
+    backdrop-filter: blur(5px);
+    border: 1px solid rgba(255,255,255,0.3);
+}
+
+/* 4. Kartu Rincian (Slip Gaji) */
+.slip-card {
+    background: white;
+    margin: -50px 20px 30px 20px; /* Efek overlap ke atas header */
+    padding: 30px 25px;
+    border-radius: 25px;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08);
+    position: relative;
+    z-index: 10;
+}
+
+/* Baris Info User */
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    font-size: 14px;
+    color: #555;
+}
+
+.info-row span {
+    color: #888;
+}
+
+.info-row b {
+    color: #333;
+    font-weight: 600;
+}
+
+/* Garis Pemisah */
+hr.dashed {
+    border: none;
+    border-top: 2px dashed #eee;
+    margin: 20px 0;
+}
+
+hr.solid {
+    border: none;
+    border-top: 2px solid #f0f0f0;
+    margin: 25px 0;
+}
+
+/* Judul Bagian (Pendapatan/Potongan) */
+.section-title {
+    font-size: 12px;
+    font-weight: 800;
+    margin: 0 0 15px 0;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.text-green { color: #27ae60; }
+.text-red { color: #e74c3c; }
+
+/* Baris Rincian Uang */
+.rincian-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 15px;
+    font-size: 15px;
+    color: #444;
+}
+
+.rincian-row span:last-child {
+    font-weight: 600; /* Nominal lebih tebal */
+    color: #333;
+}
+
+/* Teks Kecil (Keterangan Telat dll) */
+.text-muted {
+    font-size: 11px;
+    color: #999;
+    font-weight: normal;
+    font-style: italic;
+    display: block;
+    margin-top: 3px;
+}
+
+/* Warna Khusus Nominal Potongan */
+.text-red#potongan-telat, 
+.text-red#potongan-performa {
+    color: #e74c3c;
+}
+
+/* 5. Total Akhir */
+.total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 700;
+    color: #333;
+}
+
+.big-total {
+    font-size: 24px;
+    color: #11998e; /* Hijau tua */
+}
+
+/* 6. Kotak Catatan */
+.note-box {
+    background: #e8f5e9; /* Background hijau muda banget */
+    color: #2e7d32;
+    padding: 15px;
+    border-radius: 12px;
+    margin-top: 30px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 12px;
+    line-height: 1.6;
+    border: 1px solid #c8e6c9;
+}
+
+.note-box i {
+    font-size: 16px;
+    margin-top: 2px;
+}
+
+.note-box p {
+    margin: 0;
+}

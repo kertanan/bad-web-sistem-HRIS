@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Karyawan - OneTree</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        /* CSS Dashboard Rapi */
+        .content-area { padding-bottom: 80px; width: 100%; box-sizing: border-box; }
+        
+        /* Grid Menu agar Rapi (2 Kolom) */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr; /* 2 Kolom */
+            gap: 15px;
+            width: 100%;
+            margin-top: -40px; /* Overlap ke header */
+        }
+
+        .feature-card {
+            background: white; padding: 20px; border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05); text-align: center;
+            cursor: pointer; transition: 0.2s;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+        .feature-card:active { transform: scale(0.95); }
+        .feature-card i { font-size: 28px; margin-bottom: 10px; }
+        .feature-card span { font-weight: 600; color: #333; font-size: 13px; }
+
+        /* Card Riwayat */
+        .history-card {
+            background: white; border-radius: 15px; padding: 20px;
+            margin-top: 25px; box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            width: 100%; box-sizing: border-box;
+        }
+        .history-card h3 {
+            margin: 0 0 15px 0; font-size: 16px; color: #333;
+            border-bottom: 2px solid #f0f0f0; padding-bottom: 10px;
+        }
+        
+        /* Tabel Scroll Samping */
+        .table-responsive { width: 100%; overflow-x: auto; }
+        .custom-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 300px; }
+        .custom-table th { text-align: left; color: #666; padding: 10px 5px; border-bottom: 2px solid #eee; }
+        .custom-table td { padding: 12px 5px; border-bottom: 1px solid #f9f9f9; vertical-align: middle; }
+        .badge-status {
+            display: inline-block; padding: 4px 8px; border-radius: 6px;
+            font-weight: bold; font-size: 11px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="mobile-container">
+        <div class="header">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                <div>
+                    <h2 style="margin:0; font-size: 22px;">Halo, <span id="nama-user">User</span>!</h2>
+                    <p style="opacity:0.8; margin:5px 0 0; font-size: 13px;">Semangat Bekerja 💪</p>
+                </div>
+                <button onclick="logout()" style="background: rgba(255,255,255,0.2); border:none; color:white; padding:8px 12px; border-radius:8px; cursor:pointer; font-size: 12px;">
+                    <i class="fas fa-sign-out-alt"></i> Keluar
+                </button>
+            </div>
+        </div>
+
+        <div class="content-area">
+            
+            <div class="feature-grid">
+                
+                <div class="feature-card" onclick="openScanner()" style="grid-column: span 2; background: #e3f2fd; border: 1px solid #bbdefb;">
+                    <i class="fas fa-qrcode" style="font-size: 28px; color:#004e89;"></i>
+                    <span style="font-size: 15px; color:#004e89; font-weight:bold;">Scan Masuk/Pulang</span>
+                </div>
+
+                <div class="feature-card" onclick="window.location.href='data_absensi/index.html'">
+                    <i class="fas fa-history" style="color: #6c5ce7;"></i>
+                    <span>Riwayat Absen</span>
+                </div>
+
+                <div class="feature-card" onclick="window.location.href='cuti/index.html'">
+                    <i class="fas fa-suitcase-rolling" style="color: #e67e22;"></i>
+                    <span>Ajukan Cuti</span>
+                </div>
+
+                <div class="feature-card" onclick="window.location.href='izin/index.html'">
+                    <i class="fas fa-clock" style="color: #e74c3c;"></i>
+                    <span>Izin/Lembur</span>
+                </div>
+
+                <div class="feature-card" onclick="window.location.href='gaji/index.html'">
+                    <i class="fas fa-wallet" style="color: #27ae60;"></i>
+                    <span>Slip Gaji</span>
+                </div>
+
+            </div> 
+
+            <div class="history-card">
+                <h3>Riwayat Pengajuan</h3>
+                <div class="table-responsive">
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>Tanggal</th>
+                                <th>Jenis</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="row-riwayat">
+                            <tr><td colspan="3" style="text-align:center; padding:20px; color:#999;">Memuat data...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div> 
+    </div>
+
+    <div id="scanner-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:white; z-index:999; flex-direction:column; padding:20px; box-sizing:border-box;">
+        <h3 style="text-align:center; margin-bottom:10px;">Arahkan ke QR Code</h3>
+        <div id="reader" style="width:100%; height:300px; background:black; border-radius:15px; overflow:hidden;"></div>
+        <p id="scan-status" style="text-align:center; margin-top:15px; font-size:14px; color:#666;">Menunggu kamera...</p>
+        <button class="close-btn" onclick="closeScanner()" style="background:#f8d7da; color:#842029; border:none; padding:10px 20px; border-radius:50px; font-weight:bold; margin-top:20px;">Tutup Kamera</button>
+    </div>
+
+   <script>
+        // --- 1. SETUP SUPABASE (Gunakan nama variabel berbeda agar tidak bentrok dengan script.js) ---
+        const SB_URL_DASHBOARD = 'https://nbxhhqtjmenfckktbqmw.supabase.co';
+        const SB_KEY_DASHBOARD = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5ieGhocXRqbWVuZmNra3RicW13Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjMzNzY4MTUsImV4cCI6MjA3ODk1MjgxNX0.JWaDKzRpVOLj_BbwuqBVvZR4RDnMpRA4nRbiXwBDcmw';
+        
+        // Gunakan client khusus untuk halaman ini (Scanner)
+        const supabaseScanner = supabase.createClient(SB_URL_DASHBOARD, SB_KEY_DASHBOARD);
+
+        // --- 2. CEK LOGIN & LOAD DATA ---
+        document.addEventListener("DOMContentLoaded", async () => {
+            const userRaw = localStorage.getItem('onetree_user');
+            if (!userRaw) { window.location.href = 'index.html'; return; }
+            
+            const userData = JSON.parse(userRaw);
+            // Tampilkan nama depan saja
+            const namaDepan = userData.nama_lengkap ? userData.nama_lengkap.split(' ')[0] : 'User';
+            document.getElementById('nama-user').innerText = namaDepan;
+
+            // Panggil Fungsi Load Riwayat dari script.js
+            // Kita beri sedikit delay 500ms untuk memastikan script.js sudah tereksekusi
+            setTimeout(() => {
+                if(typeof loadRiwayatUser === 'function') {
+                    loadRiwayatUser(); // Tidak perlu passing userData, script.js ambil sendiri dari localStorage
+                } else {
+                    console.warn("script.js belum siap atau gagal dimuat.");
+                    document.getElementById('row-riwayat').innerHTML = '<tr><td colspan="3" style="text-align:center; color:red;">Gagal memuat script.</td></tr>';
+                }
+            }, 500);
+        });
+
+        // --- 3. FUNGSI LOGOUT ---
+        function logout() {
+            if(confirm("Yakin ingin keluar?")) {
+                localStorage.removeItem('onetree_user');
+                window.location.href = 'index.html';
+            }
+        }
+
+        // --- 4. FUNGSI SCANNER (Menggunakan supabaseScanner) ---
+        let html5QrcodeScanner = null;
+        let isProcessing = false;
+
+        function openScanner() {
+            document.getElementById('scanner-modal').style.display = 'flex';
+            if(!html5QrcodeScanner) {
+                html5QrcodeScanner = new Html5QrcodeScanner("reader", { fps: 10, qrbox: 250 }, false);
+                html5QrcodeScanner.render(onScanSuccess, (err) => { });
+            }
+        }
+
+        function closeScanner() {
+            document.getElementById('scanner-modal').style.display = 'none';
+            if(html5QrcodeScanner) html5QrcodeScanner.clear();
+            // Refresh halaman agar status terbaru muncul (opsional)
+            // window.location.reload(); 
+        }
+
+        async function onScanSuccess(decodedText) {
+            if (isProcessing) return;
+            isProcessing = true;
+            if(html5QrcodeScanner) html5QrcodeScanner.pause();
+
+            document.getElementById('scan-status').innerText = "Memproses...";
+            
+            // Ambil user terbaru dari storage
+            const userRaw = localStorage.getItem('onetree_user');
+            if (!userRaw) return;
+            const userData = JSON.parse(userRaw);
+
+            try {
+                // A. Validasi Token QR
+                const { data: tokenData, error: tErr } = await supabaseScanner
+                    .from('kiosk_tokens')
+                    .select('*')
+                    .eq('token', decodedText)
+                    .gt('expires_at', new Date().toISOString())
+                    .maybeSingle();
+                
+                if (tErr || !tokenData) throw new Error("QR Code Tidak Valid / Kadaluwarsa");
+                if (tokenData.is_used) throw new Error("QR Code Sudah Terpakai");
+
+                // B. Persiapan Data Absensi
+                const now = new Date();
+                const today = now.toISOString().split('T')[0]; // YYYY-MM-DD
+                // Format jam lokal untuk logika terlambat (HH:MM:SS)
+                const jamSekarang = now.toTimeString().split(' ')[0];
+
+                // Cek apakah sudah absen masuk hari ini?
+                const { data: dataAbsen } = await supabaseScanner
+                    .from('absensi')
+                    .select('*')
+                    .eq('id_karyawan', userData.id_karyawan)
+                    .eq('tanggal_absensi', today)
+                    .maybeSingle();
+
+                // Tandai token sudah dipakai
+                await supabaseScanner.from('kiosk_tokens').update({ is_used: true }).eq('id', tokenData.id);
+
+                if (!dataAbsen) {
+                    // --- ABSEN MASUK ---
+                    // Ambil Jadwal Kerja Karyawan
+                    const { data: karyawanData } = await supabaseScanner
+                        .from('karyawan')
+                        .select('jadwal_kerja(jam_masuk_standar)')
+                        .eq('id_karyawan', userData.id_karyawan)
+                        .single();
+                    
+                    const batasMasuk = karyawanData?.jadwal_kerja?.jam_masuk_standar || "08:00:00";
+                    const status = jamSekarang > batasMasuk ? 'Terlambat' : 'Tepat Waktu';
+
+                    const { error: errInsert } = await supabaseScanner.from('absensi').insert({
+                        id_karyawan: userData.id_karyawan,
+                        tanggal_absensi: today,
+                        jam_masuk: now.toISOString(), // Simpan timestamp lengkap UTC
+                        status_kehadiran: status
+                    });
+                    if (errInsert) throw errInsert;
+
+                    await Swal.fire('Masuk Berhasil!', `Status: ${status}`, status === 'Terlambat' ? 'warning' : 'success');
+
+                } else if (!dataAbsen.jam_pulang) {
+                    // --- ABSEN PULANG ---
+                    const { error: errUpdate } = await supabaseScanner.from('absensi')
+                        .update({ jam_pulang: now.toISOString() })
+                        .eq('id_absensi', dataAbsen.id_absensi);
+                    
+                    if (errUpdate) throw errUpdate;
+
+                    await Swal.fire('Pulang Berhasil!', 'Hati-hati di jalan.', 'success');
+                } else {
+                    await Swal.fire('Selesai', 'Anda sudah absen pulang hari ini.', 'info');
+                }
+                
+                closeScanner();
+                // Opsional: Reload untuk update data di dashboard
+                setTimeout(() => window.location.reload(), 1000);
+
+            } catch (err) {
+                console.error(err);
+                await Swal.fire('Gagal', err.message, 'error');
+                if(html5QrcodeScanner) html5QrcodeScanner.resume();
+                isProcessing = false;
+            }
+        }
+    </script>
+    
+    <script src="script.js"></script>
+
+</body>
+</html>

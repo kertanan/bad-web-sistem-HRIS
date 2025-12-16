@@ -1,0 +1,113 @@
+/* file: cuti/style.css */
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background-color: #f8f9fa;
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+}
+
+.mobile-container {
+    width: 100%;
+    max-width: 480px;
+    background: white;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    position: relative;
+}
+
+/* --- HEADER BIRU MODERN --- */
+.header-hero {
+    background: linear-gradient(135deg, #004e89 0%, #007bff 100%);
+    padding: 30px 25px 60px 25px; /* Padding bawah besar untuk efek overlap */
+    color: white;
+    border-bottom-left-radius: 30px;
+    border-bottom-right-radius: 30px;
+}
+
+.top-nav { display: flex; align-items: center; margin-bottom: 20px; }
+.back-btn { background: none; border: none; color: white; font-size: 20px; cursor: pointer; padding: 0; margin-right: 15px; }
+
+.hero-text h1 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: 0.5px; }
+.hero-text p { margin: 5px 0 0; font-size: 13px; opacity: 0.9; }
+
+/* --- FORM CARD (OVERLAP) --- */
+.form-card {
+    background: white;
+    margin: -40px 20px 20px 20px; /* Efek naik ke atas header */
+    padding: 25px;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 78, 137, 0.15);
+    position: relative;
+}
+
+.form-group { margin-bottom: 20px; }
+.form-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: #004e89;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Input Styling yang Bersih */
+.input-box {
+    width: 100%;
+    padding: 12px 15px;
+    border: 1px solid #e0e0e0;
+    border-radius: 10px;
+    font-size: 14px;
+    background-color: #f9fbff;
+    box-sizing: border-box;
+    transition: 0.3s;
+    font-family: inherit;
+}
+
+.input-box:focus {
+    border-color: #007bff;
+    background-color: white;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(0,123,255,0.1);
+}
+
+textarea.input-box { resize: none; height: 100px; }
+
+/* Layout Baris untuk Tanggal */
+.row { display: flex; gap: 15px; }
+.col { flex: 1; }
+
+/* Tombol Submit */
+.btn-submit {
+    width: 100%;
+    padding: 15px;
+    background: #004e89;
+    color: white;
+    font-size: 16px;
+    font-weight: 700;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    box-shadow: 0 5px 15px rgba(0, 78, 137, 0.3);
+    transition: 0.2s;
+    margin-top: 10px;
+}
+.btn-submit:active { transform: scale(0.98); background: #003865; }
+
+/* Identitas Otomatis (Hidden tapi User tahu) */
+.user-badge {
+    background: #e3f2fd;
+    color: #004e89;
+    padding: 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    border: 1px solid #bbdefb;
+}
+.user-badge i { font-size: 16px; }

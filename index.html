@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login OneTree</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="mobile-container">
+        <div class="login-wrapper">
+            <div class="logo-area">
+                <h1>OneTree Absensi</h1>
+                <p>Portal Login Terpadu</p> </div>
+
+            <input type="email" id="email" placeholder="Email" required>
+            <input type="password" id="password" placeholder="Password" required>
+            
+            <button onclick="login()" class="primary-btn" id="btn-login">Masuk</button>
+            <p id="error-msg" class="error-msg"></p>
+        </div>
+    </div>
+
+  <script>
+        // --- SETUP SUPABASE ---
+        const SUPABASE_URL = 'https://nbxhhqtjmenfckktbqmw.supabase.co';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5ieGhocXRqbWVuZmNra3RicW13Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjMzNzY4MTUsImV4cCI6MjA3ODk1MjgxNX0.JWaDKzRpVOLj_BbwuqBVvZR4RDnMpRA4nRbiXwBDcmw';
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        // --- 1. CEK SESI TERSIMPAN (Auto Redirect) ---
+        // Kita cek satu per satu role-nya
+        if (localStorage.getItem('onetree_owner')) {
+            window.location.href = 'owner/dashboard.html';
+        } 
+        else if (localStorage.getItem('onetree_admin')) { // <--- BARIS BARU UNTUK ADMIN
+            window.location.href = 'admin/dashboard.html';
+        }
+        else if (localStorage.getItem('onetree_user')) {
+            window.location.href = 'dashboard.html';
+        }
+
+        async function login() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const btn = document.getElementById('btn-login');
+            const errMsg = document.getElementById('error-msg');
+
+            btn.innerText = "Memproses...";
+            btn.disabled = true;
+            errMsg.innerText = "";
+
+            try {
+                // 2. Login Auth Supabase
+                const { data: authData, error: authError } = await supabaseClient.auth.signInWithPassword({
+                    email, password
+                });
+                if (authError) throw authError;
+
+                // 3. Ambil Data Karyawan untuk Cek ROLE
+                const { data: karyawan, error: dbError } = await supabaseClient
+                    .from('karyawan')
+                    .select('*')
+                    .eq('auth_user_id', authData.user.id)
+                    .single();
+
+                if (dbError || !karyawan) throw new Error("Data user tidak ditemukan di database.");
+
+                // --- 4. LOGIKA PEMISAH HALAMAN (ROUTING) ---
+                
+                if (karyawan.role === 'owner') {
+                    // CASE A: OWNER
+                    localStorage.setItem('onetree_owner', JSON.stringify(karyawan));
+                    window.location.href = 'owner/dashboard.html'; 
+                
+                } else if (karyawan.role === 'admin') {
+                    // CASE B: ADMIN (Super Admin) -> Arahkan ke folder admin
+                    localStorage.setItem('onetree_admin', JSON.stringify(karyawan)); // Simpan sesi beda nama
+                    window.location.href = 'admin/dashboard.html';
+
+                } else {
+                    // CASE C: KARYAWAN BIASA
+                    localStorage.setItem('onetree_user', JSON.stringify(karyawan));
+                    window.location.href = 'dashboard.html';
+                }
+
+            } catch (err) {
+                console.error(err);
+                errMsg.innerText = "Login Gagal: " + (err.message || "Email/Password Salah");
+                btn.innerText = "Masuk";
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
